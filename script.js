@@ -15,21 +15,38 @@ mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', 
   document.body.classList.remove('menu-open');
 }));
 
-document.querySelectorAll('.filter').forEach(button => button.addEventListener('click', () => {
-  document.querySelector('.filter.active')?.classList.remove('active');
+const quotes = [...document.querySelectorAll('.quote')];
+const people = [...document.querySelectorAll('.person')];
+let currentQuote = 0;
+function setQuote(index) {
+  currentQuote = (index + quotes.length) % quotes.length;
+  quotes.forEach((quote, i) => quote.classList.toggle('active', i === currentQuote));
+  people.forEach((person, i) => person.classList.toggle('active', i === currentQuote));
+  const count = document.querySelector('.test-count');
+  count.innerHTML = `<b>${String(currentQuote + 1).padStart(2, '0')}</b> / 03`;
+}
+document.querySelector('.test-prev').addEventListener('click', () => setQuote(currentQuote - 1));
+document.querySelector('.test-next').addEventListener('click', () => setQuote(currentQuote + 1));
+people.forEach(person => person.addEventListener('click', () => setQuote(Number(person.dataset.slide))));
+
+document.querySelectorAll('.plan-switch').forEach(button => button.addEventListener('click', () => {
+  document.querySelector('.plan-switch.active')?.classList.remove('active');
   button.classList.add('active');
-  const category = button.dataset.filter;
-  document.querySelectorAll('.project').forEach(project => {
-    project.classList.toggle('hidden', category !== 'all' && project.dataset.category !== category);
-  });
 }));
 
-const observer = new IntersectionObserver(entries => {
+document.querySelector('.contact-form').addEventListener('submit', event => {
+  event.preventDefault();
+  document.querySelector('.form-note').classList.add('show');
+  event.currentTarget.reset();
+});
+
+const sectionLinks = [...document.querySelectorAll('.main-nav a')];
+const targets = sectionLinks.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+const navObserver = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
-      entry.target.classList.add('in-view');
-      observer.unobserve(entry.target);
+      sectionLinks.forEach(link => link.classList.toggle('nav-active', link.getAttribute('href') === `#${entry.target.id}`));
     }
   });
-}, { threshold: 0.12 });
-document.querySelectorAll('.project, .award, .intro-image').forEach(item => observer.observe(item));
+}, { rootMargin: '-35% 0px -55% 0px' });
+targets.forEach(target => navObserver.observe(target));
